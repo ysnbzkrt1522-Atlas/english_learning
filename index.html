@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 İngilizce Öğrenme Uygulaması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .menu-item {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .menu-item:active {
+            transform: translateY(-2px);
+        }
+
+        .menu-item.kelime {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .menu-item.boslu {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .menu-item.reading {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .menu-item.stats {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .content {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .word-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .word-card h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        .word-card p {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .difficulty.beginner {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .difficulty.intermediate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty.advanced {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .question-card h4 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .stats-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .stats-box h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stats-box p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .progress {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .score-display h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .score-display p {
+            font-size: 28px;
+            color: #764ba2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 İngilizce Öğrenme</h1>
+            <p>Dokunarak Öğren, Eğlenerek Gelişin!</p>
+        </div>
+
+        <!-- Menu (Ana Sayfa) -->
+        <div id="menu-content" class="content active">
+            <div class="menu">
+                <button class="menu-item kelime" onclick="showModule('words')">
+                    📖<br>Kelime<br>Öğrenme
+                </button>
+                <button class="menu-item boslu" onclick="showModule('fillblank')">
+                    ✏️<br>Boşluk<br>Doldurma
+                </button>
+                <button class="menu-item reading" onclick="showModule('reading')">
+                    📖<br>Reading<br>Comprehension
+                </button>
+                <button class="menu-item stats" onclick="showModule('stats')">
+                    📊<br>İstatistikler<br>
+                </button>
+            </div>
+        </div>
+
+        <!-- Kelime Öğrenme -->
+        <div id="words-content" class="content">
+            <button class="back-btn" onclick="backToMenu()">← Geri</button>
+            <div class="progress">
+                <div class="progress-bar" id="words-progress"></div>
+            </div>
+            <div id="words-display"></div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousWord()">← Önceki</button>
+                <button class="btn btn-primary" onclick="nextWord()">Sonraki →</button>
+            </div>
+        </div>
+
+        <!-- Boşluk Doldurma -->
+        <div id="fillblank-content" class="content">
+            <button class="back-btn" onclick="backToMenu()">← Geri</button>
+            <div class="progress">
+                <div class="progress-bar" id="fillblank-progress"></div>
+            </div>
+            <div id="fillblank-display"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="nextQuestion()">Sonraki →</button>
+            </div>
+        </div>
+
+        <!-- Reading Comprehension -->
+        <div id="reading-content" class="content">
+            <button class="back-btn" onclick="backToMenu()">← Geri</button>
+            <div id="reading-display"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="nextReading()">Sonraki →</button>
+            </div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div id="stats-content" class="content">
+            <button class="back-btn" onclick="backToMenu()">← Geri</button>
+            <div class="stats-box">
+                <h3 id="total-points">0</h3>
+                <p>Toplam Puan</p>
+            </div>
+            <div class="stats-box">
+                <h3 id="total-lessons">0</h3>
+                <p>Tamamlanan Dersler</p>
+            </div>
+            <div class="stats-box">
+                <h3 id="level">Başlangıç</h3>
+                <p>Seviye</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const words = [
+            {
+                word: 'Persevere',
+                definition: 'Zorluğa rağmen devam etmek',
+                example: 'She decided to persevere with her studies.',
+                difficulty: 'Intermediate'
+            },
+            {
+                word: 'Ambiguous',
+                definition: 'Birden fazla anlama gelebilen',
+                example: 'The instructions were ambiguous.',
+                difficulty: 'Advanced'
+            },
+            {
+                word: 'Benevolent',
+                definition: 'İyi huylu, cömert',
+                example: 'The benevolent businessman donated to charity.',
+                difficulty: 'Advanced'
+            },
+            {
+                word: 'Diligent',
+                definition: 'Dikkatli, çalışkan',
+                example: 'Her diligent efforts helped the project succeed.',
+                difficulty: 'Intermediate'
+            },
+            {
+                word: 'Ephemeral',
+                definition: 'Çok kısa ömürlü',
+                example: 'The beauty of cherry blossoms is ephemeral.',
+                difficulty: 'Advanced'
+            }
+        ];
+
+        const fillBlankQuestions = [
+            {
+                question: 'She decided to __________ with her studies despite challenges.',
+                options: ['persevere', 'continue', 'persist', 'endure'],
+                correct: 'persevere'
+            },
+            {
+                question: 'The instructions were __________, causing confusion.',
+                options: ['ambiguous', 'unclear', 'vague', 'confusing'],
+                correct: 'ambiguous'
+            },
+            {
+                question: 'The __________ businessman donated millions to charity.',
+                options: ['benevolent', 'generous', 'kind', 'charitable'],
+                correct: 'benevolent'
+            }
+        ];
+
+        const readingTests = [
+            {
+                passage: 'İklim değişikliği dünyamızın karşı karşıya olduğu en önemli sorunlardan biridir. Artan sıcaklıklar buz kütlelerinin erimesine, deniz seviyesinin yükselmesine neden olmaktadır. Bilim insanları fosil yakıtların yakılmasının küresel ısınmanın ana nedeni olduğunu kabul etmektedir.',
+                questions: [
+                    {
+                        question: 'İklim değişikliğinin ana sebebi nedir?',
+                        options: ['Doğal afetler', 'Fosil yakıtların yakılması', 'Güneş radyasyonu', 'Okyanus akıntıları'],
+                        correct: 'Fosil yakıtların yakılması'
+                    },
+                    {
+                        question: 'Metin ne hakkında?',
+                        options: ['Su kirliliği', 'İklim değişikliği', 'Orman yangınları', 'Hava kirliliği'],
+                        correct: 'İklim değişikliği'
+                    }
+                ]
+            }
+        ];
+
+        // State
+        let currentWordIndex = 0;
+        let currentQuestionIndex = 0;
+        let currentReadingIndex = 0;
+        let totalPoints = 0;
+        let totalLessons = 0;
+
+        // Functions
+        function showModule(module) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById(module + '-content').classList.add('active');
+            
+            if (module === 'words') displayWord();
+            else if (module === 'fillblank') displayQuestion();
+            else if (module === 'reading') displayReading();
+            else if (module === 'stats') displayStats();
+        }
+
+        function backToMenu() {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById('menu-content').classList.add('active');
+        }
+
+        // Kelime Öğrenme
+        function displayWord() {
+            const word = words[currentWordIndex];
+            const progress = ((currentWordIndex + 1) / words.length) * 100;
+            document.getElementById('words-progress').style.width = progress + '%';
+
+            document.getElementById('words-display').innerHTML = `
+                <div class="word-card">
+                    <h3>${currentWordIndex + 1}. ${word.word}</h3>
+                    <p><strong>Tanım:</strong> ${word.definition}</p>
+                    <p><strong>Örnek:</strong> "${word.example}"</p>
+                    <span class="difficulty ${word.difficulty.toLowerCase()}">${word.difficulty}</span>
+                </div>
+            `;
+        }
+
+        function nextWord() {
+            if (currentWordIndex < words.length - 1) {
+                currentWordIndex++;
+                displayWord();
+            }
+        }
+
+        function previousWord() {
+            if (currentWordIndex > 0) {
+                currentWordIndex--;
+                displayWord();
+            }
+        }
+
+        // Boşluk Doldurma
+        function displayQuestion() {
+            const q = fillBlankQuestions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / fillBlankQuestions.length) * 100;
+            document.getElementById('fillblank-progress').style.width = progress + '%';
+
+            let html = `
+                <div class="question-card">
+                    <h4>Soru ${currentQuestionIndex + 1}/${fillBlankQuestions.length}</h4>
+                    <p><strong>${q.question}</strong></p>
+                    <div class="options">
+            `;
+
+            q.options.forEach(option => {
+                html += `<button class="option" onclick="selectAnswer('${option}', '${q.correct}')">${option}</button>`;
+            });
+
+            html += `</div></div>`;
+            document.getElementById('fillblank-display').innerHTML = html;
+        }
+
+        function selectAnswer(selected, correct) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                if (opt.textContent === selected) {
+                    if (selected === correct) {
+                        opt.classList.add('correct');
+                        totalPoints += 10;
+                    } else {
+                        opt.classList.add('incorrect');
+                    }
+                    opt.disabled = true;
+                }
+                if (opt.textContent === correct) {
+                    opt.classList.add('correct');
+                }
+            });
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < fillBlankQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                alert('Quiz bitti! Puanın: ' + totalPoints);
+                currentQuestionIndex = 0;
+                backToMenu();
+            }
+        }
+
+        // Reading
+        function displayReading() {
+            const test = readingTests[currentReadingIndex];
+            let html = `
+                <div class="question-card">
+                    <h4>📖 Metni Oku:</h4>
+                    <p>${test.passage}</p>
+                </div>
+            `;
+
+            test.questions.forEach((q, idx) => {
+                html += `
+                    <div class="question-card">
+                        <h4>Soru ${idx + 1}: ${q.question}</h4>
+                        <div class="options">
+                `;
+                q.options.forEach(option => {
+                    html += `<button class="option" onclick="selectReading('${option}', '${q.correct}')">${option}</button>`;
+                });
+                html += `</div></div>`;
+            });
+
+            document.getElementById('reading-display').innerHTML = html;
+        }
+
+        function selectReading(selected, correct) {
+            if (selected === correct) {
+                totalPoints += 15;
+            }
+        }
+
+        function nextReading() {
+            if (currentReadingIndex < readingTests.length - 1) {
+                currentReadingIndex++;
+                displayReading();
+            } else {
+                alert('Tüm metinler bitti! Toplam Puanın: ' + totalPoints);
+                currentReadingIndex = 0;
+                backToMenu();
+            }
+        }
+
+        // Stats
+        function displayStats() {
+            document.getElementById('total-points').textContent = totalPoints;
+            document.getElementById('total-lessons').textContent = totalLessons;
+            
+            let level = 'Başlangıç';
+            if (totalPoints >= 300) level = '🔴 İleri';
+            else if (totalPoints >= 150) level = '🟡 Orta';
+            document.getElementById('level').textContent = level;
+        }
+
+        // Init
+        displayWord();
+    </script>
+</body>
+</html>
